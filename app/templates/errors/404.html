@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Not Found · Vehicle Parking App{% endblock %}
+{% block content %}
+<div class="alert alert-info">
+  Page not found.
+</div>
+<a class="btn btn-outline-dark" href="{{ url_for('main.index') }}">Home</a>
+{% endblock %}
+

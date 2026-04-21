@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Book a Spot · Vehicle Parking App{% endblock %}
+{% block content %}
+<div class="page-shell">
+<div class="page-header">
+  <div>
+    <h3 class="mb-0">Available Parking Lots</h3>
+    <div class="page-subtext">Search nearby lots, review pricing, and reserve the first available spot in one click.</div>
+  </div>
+  <a class="btn btn-outline-dark" href="{{ url_for('user.dashboard') }}">Dashboard</a>
+</div>
+
+<div class="info-strip">
+  <div class="info-chip">
+    <div class="label">Booking Method</div>
+    <div class="value">First available spot is assigned automatically</div>
+  </div>
+  <div class="info-chip">
+    <div class="label">Pricing</div>
+    <div class="value">Charges are calculated per hour at release time</div>
+  </div>
+  <div class="info-chip">
+    <div class="label">Vehicle Entry</div>
+    <div class="value">Enter your vehicle number before confirmation</div>
+  </div>
+</div>
+
+{% if active %}
+  <div class="alert alert-warning">
+    You already have an active session (Reservation #{{ active.id }}). Release it before booking a new spot.
+  </div>
+{% endif %}
+
+<div class="card card-metric mb-3">
+  <div class="card-body">
+    <label class="form-label mb-1" for="userLotSearch">Find a parking lot</label>
+    <input class="form-control" id="userLotSearch" data-lot-search="#userLotsGrid" placeholder="Search by location, address, pin code, or price" />
+  </div>
+</div>
+
+<div class="row g-3" id="userLotsGrid">
+  {% for lot in lots %}
+    {% set avail = availability.get(lot.id, 0) %}
+    <div class="col-md-6 col-lg-4 lot-card" data-search-text="{{ lot.prime_location_name }} {{ lot.address }} {{ lot.pin_code }} {{ lot.price }}">
+      <div class="card card-metric h-100">
+        <div class="card-body">
+          <h5 class="mb-1">{{ lot.prime_location_name }}</h5>
+          <div class="small text-muted">{{ lot.address }}</div>
+          <div class="small text-muted">Pin: {{ lot.pin_code }}</div>
+          <hr />
+          <div class="d-flex justify-content-between align-items-center">
+            <div>
+              <div class="small text-muted">Price</div>
+              <div class="fw-semibold">₹{{ "%.2f"|format(lot.price) }}/hr</div>
+            </div>
+            <div class="text-end">
+              <div class="small text-muted">Available</div>
+              <div class="fw-semibold {% if avail > 0 %}text-success{% else %}text-danger{% endif %}">{{ avail }}</div>
+            </div>
+          </div>
+          <div class="mt-3">
+            <button class="btn btn-dark w-100" type="button" data-bs-toggle="modal" data-bs-target="#bookModal{{ lot.id }}" {% if active or avail == 0 %}disabled{% endif %}>
+              Book Spot
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal fade" id="bookModal{{ lot.id }}" tabindex="-1" aria-labelledby="bookModalLabel{{ lot.id }}" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+          <form method="post" action="{{ url_for('user.book', lot_id=lot.id) }}">
+            <div class="modal-header">
+              <h5 class="modal-title" id="bookModalLabel{{ lot.id }}">Confirm booking</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <div class="mb-3">
+                <div class="fw-semibold">{{ lot.prime_location_name }}</div>
+                <div class="small text-muted">{{ lot.address }} · Pin {{ lot.pin_code }}</div>
+              </div>
+              <div class="row g-2 mb-3">
+                <div class="col-6">
+                  <div class="small text-muted">Price</div>
+                  <div class="fw-semibold">₹{{ "%.2f"|format(lot.price) }}/hr</div>
+                </div>
+                <div class="col-6">
+                  <div class="small text-muted">Available spots</div>
+                  <div class="fw-semibold text-success">{{ avail }}</div>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Vehicle number</label>
+                <input class="form-control text-uppercase" name="vehicle_number" maxlength="30" placeholder="Example: MH12AB1234" required />
+              </div>
+              <div class="alert alert-info mb-0">
+                The system will automatically assign the first available spot.
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-dark" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-dark">Confirm Booking</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="col-12">
+      <div class="alert alert-info">No parking lots are available yet. Please contact admin.</div>
+    </div>
+  {% endfor %}
+</div>
+</div>
+{% endblock %}

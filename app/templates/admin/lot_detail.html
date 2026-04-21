@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}{{ lot.prime_location_name }} · Admin · Vehicle Parking App{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0">{{ lot.prime_location_name }}</h3>
+    <div class="text-muted">{{ lot.address }} · {{ lot.pin_code }}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-dark" href="{{ url_for('admin.lots') }}">Back</a>
+    <a class="btn btn-outline-dark" href="{{ url_for('admin.lot_edit', lot_id=lot.id) }}">Edit</a>
+    <form method="post" action="{{ url_for('admin.lot_delete', lot_id=lot.id) }}">
+      <button class="btn btn-danger" type="submit">Delete</button>
+    </form>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card card-metric">
+      <div class="card-body">
+        <div class="text-muted">Price</div>
+        <div class="fs-4 fw-bold">₹{{ "%.2f"|format(lot.price) }}/hr</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-metric">
+      <div class="card-body">
+        <div class="text-muted">Occupied</div>
+        <div class="fs-4 fw-bold text-danger">{{ occupied }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-metric">
+      <div class="card-body">
+        <div class="text-muted">Available</div>
+        <div class="fs-4 fw-bold text-success">{{ available }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card card-metric">
+  <div class="card-body">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="mb-0">Spots</h5>
+      <span class="badge text-bg-secondary">Capacity: {{ spots|length }}</span>
+    </div>
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Spot ID</th>
+            <th>Status</th>
+            <th>Parked By</th>
+            <th>Vehicle</th>
+            <th>Since</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for spot in spots %}
+            {% set res = active_by_spot.get(spot.id) %}
+            <tr>
+              <td class="fw-semibold">#{{ spot.id }}</td>
+              <td>
+                {% if spot.status == "Available" %}
+                  <span class="badge badge-available">Available</span>
+                {% else %}
+                  <span class="badge badge-occupied">Occupied</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if res %}
+                  {{ users.get(res.user_id).username if users.get(res.user_id) else "User#" ~ res.user_id }}
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if res and res.vehicle_number %}
+                  <span class="badge text-bg-dark">{{ res.vehicle_number }}</span>
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+              <td>
+                {% if res %}
+                  {{ res.parking_timestamp.strftime("%Y-%m-%d %H:%M:%S") }} IST
+                {% else %}
+                  <span class="text-muted">—</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="small text-muted">
+      Color coding: green = Available, red = Occupied.
+    </div>
+  </div>
+</div>
+{% endblock %}

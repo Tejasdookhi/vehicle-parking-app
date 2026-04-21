@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% if lot %}
+  {% set title_text = "Edit Lot" %}
+{% else %}
+  {% set title_text = "Create Lot" %}
+{% endif %}
+{% block title %}{{ title_text }} · Admin · Vehicle Parking App{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h3 class="mb-0">{{ title_text }}</h3>
+    <div class="text-muted">Define lot details and capacity</div>
+  </div>
+  <a class="btn btn-outline-dark" href="{{ url_for('admin.lots') }}">Back</a>
+</div>
+
+<div class="card card-metric">
+  <div class="card-body p-4">
+    <form method="post" action="{% if lot %}{{ url_for('admin.lot_edit_post', lot_id=lot.id) }}{% else %}{{ url_for('admin.lot_new_post') }}{% endif %}">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Location name</label>
+          <input class="form-control" name="prime_location_name" value="{{ lot.prime_location_name if lot else '' }}" required />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Price (per hour)</label>
+          <input class="form-control" name="price" type="number" step="0.01" value="{{ lot.price if lot else '' }}" required />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label">Max spots</label>
+          <input class="form-control" name="max_spots" type="number" min="1" step="1" value="{{ lot.max_spots if lot else '' }}" required />
+        </div>
+        <div class="col-md-8">
+          <label class="form-label">Address</label>
+          <input class="form-control" name="address" value="{{ lot.address if lot else '' }}" required />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Pin code</label>
+          <input class="form-control" name="pin_code" value="{{ lot.pin_code if lot else '' }}" required />
+        </div>
+      </div>
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-dark" type="submit">Save</button>
+        {% if lot %}
+          <a class="btn btn-outline-dark" href="{{ url_for('admin.lot_detail', lot_id=lot.id) }}">Cancel</a>
+        {% else %}
+          <a class="btn btn-outline-dark" href="{{ url_for('admin.lots') }}">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

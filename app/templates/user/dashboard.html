@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% block title %}Dashboard · Vehicle Parking App{% endblock %}
+{% block content %}
+<div class="page-shell">
+<div class="page-header">
+  <div>
+    <h3 class="mb-0">User Dashboard</h3>
+    <div class="page-subtext">Keep track of your active parking session, completed bookings, and estimated running cost.</div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-dark" href="{{ url_for('user.lots') }}">Book a Spot</a>
+    <a class="btn btn-outline-dark" href="{{ url_for('user.history') }}">History</a>
+  </div>
+</div>
+
+<div class="info-strip">
+  <div class="info-chip">
+    <div class="label">Session Status</div>
+    <div class="value">{% if active %}Parking active now{% else %}No active session{% endif %}</div>
+  </div>
+  <div class="info-chip">
+    <div class="label">Completed Trips</div>
+    <div class="value">{{ completed }} completed bookings</div>
+  </div>
+  <div class="info-chip">
+    <div class="label">Next Step</div>
+    <div class="value">{% if active %}Release when leaving{% else %}Book a lot to begin{% endif %}</div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card card-metric">
+      <div class="card-body">
+        <div class="text-muted">Total Bookings</div>
+        <div class="fs-2 fw-bold">{{ total_reservations }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-metric">
+      <div class="card-body">
+        <div class="text-muted">Completed</div>
+        <div class="fs-2 fw-bold">{{ completed }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card card-metric">
+      <div class="card-body">
+        <div class="text-muted">Active</div>
+        <div class="fs-2 fw-bold">{{ 1 if active else 0 }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card card-metric h-100">
+      <div class="card-body">
+        <h5 class="mb-3">My Booking Status</h5>
+        <canvas id="userChart" height="160"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card card-metric h-100">
+      <div class="card-body">
+        <h5 class="mb-3">Active Session</h5>
+        {% if active %}
+          <div class="active-session-panel mb-3">
+            <div class="d-flex justify-content-between gap-3 mb-2">
+              <div>
+                <div class="small text-muted">Reservation</div>
+                <div class="fw-bold">#{{ active.id }}</div>
+              </div>
+              <span class="badge text-bg-primary align-self-start">Active</span>
+            </div>
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <div class="small text-muted">Location</div>
+                <div class="fw-semibold">{{ active_lot.prime_location_name if active_lot else "Unknown" }}</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="small text-muted">Vehicle</div>
+                <div class="fw-semibold">{{ active.vehicle_number or "Not added" }}</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="small text-muted">Spot</div>
+                <div class="fw-semibold">#{{ active.spot_id }}</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="small text-muted">Running Cost</div>
+                <div class="fw-semibold">₹{{ "%.2f"|format(estimated_cost) }}</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="small text-muted">Parked At</div>
+                <div class="fw-semibold">{{ active.parking_timestamp.strftime("%Y-%m-%d %H:%M:%S") }} IST</div>
+              </div>
+              <div class="col-sm-6">
+                <div class="small text-muted">Elapsed</div>
+                <div class="fw-semibold">{{ elapsed_minutes }} min</div>
+              </div>
+            </div>
+          </div>
+          <form method="post" action="{{ url_for('user.release', reservation_id=active.id) }}">
+            <button class="btn btn-danger" type="submit">Release Spot</button>
+          </form>
+        {% else %}
+          <div class="text-muted">No active session. Book a spot to start parking.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const active = {{ 1 if active else 0 }};
+  const completed = {{ completed }};
+  const other = Math.max(0, {{ total_reservations }} - completed - active);
+
+  new Chart(document.getElementById('userChart'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Active', 'Completed', 'Other'],
+      datasets: [{ data: [active, completed, other], backgroundColor: ['#f59e0b', '#16a34a', '#94a3b8'], borderColor: '#ffffff', borderWidth: 3 }]
+    }
+  });
+</script>
+{% endblock %}

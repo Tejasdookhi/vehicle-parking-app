@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Unauthorized · Vehicle Parking App{% endblock %}
+{% block content %}
+<div class="alert alert-warning">
+  You need to log in to access this page.
+</div>
+<a class="btn btn-dark" href="{{ url_for('auth.login') }}">Go to Login</a>
+{% endblock %}
+

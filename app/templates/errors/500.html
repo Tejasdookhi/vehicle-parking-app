@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Server Error · Vehicle Parking App{% endblock %}
+{% block content %}
+<div class="alert alert-danger">
+  Something went wrong. Please try again.
+</div>
+<a class="btn btn-outline-dark" href="{{ url_for('main.index') }}">Home</a>
+{% endblock %}
+
